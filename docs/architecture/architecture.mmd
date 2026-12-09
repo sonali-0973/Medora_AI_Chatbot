@@ -1,0 +1,23 @@
+flowchart LR
+  P[Patient browser] --> FE
+  S[Staff and admin browser] --> FE
+  FE["React + TypeScript\nnginx on port 8080"] -->|REST + JWT| API
+
+  subgraph BE [FastAPI backend]
+    API[API routes\nauth, RBAC, validation] --> BOOK[Booking engine\nlocks, idempotency, audit]
+    API --> ORCH[Chat orchestrator]
+    ORCH --> TOOLS[11 controlled tools]
+    TOOLS --> GATE[Pending action\nnothing saved yet]
+    GATE -->|patient confirms| BOOK
+    ORCH --> GUARD[Reply guard\nblocks unverified claims]
+    TOOLS --> RAG[Hospital knowledge retrieval\ncharacter n-gram TF-IDF]
+    TOOLS --> KG[Knowledge graph service]
+  end
+
+  ORCH <-->|chat completions + tool calls| GPT[OpenAI GPT API]
+  BOOK --> PG[(PostgreSQL\npatients, slots, bookings, audit\nauthoritative)]
+  API --> PG
+  RAG --> FAQ[FAQs and knowledge base files]
+  KG -->|Cypher over Bolt| NEO[(Neo4j\nwho is relevant)]
+  KG -. if Neo4j is down .-> PG
+  PG -. reference data sync .-> NEO
