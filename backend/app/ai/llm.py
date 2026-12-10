@@ -34,7 +34,7 @@ def complete(messages: list[dict], tools: list[dict]):
     extra = {} if s.openai_temperature is None else {"temperature": s.openai_temperature}
     try:
         response = client.chat.completions.create(model=s.openai_model, messages=messages, tools=tools,
-                                                  tool_choice="auto", **extra)
+                                                  tool_choice="auto",reasoning_effort="none",**extra)
     except openai.AuthenticationError as exc:
         log.error("OpenAI rejected the API key")
         raise LLMUnavailable("auth") from exc
