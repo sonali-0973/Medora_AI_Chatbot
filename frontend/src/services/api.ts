@@ -5,7 +5,8 @@ export class ApiError extends Error {
 }
 
 const KEY = "medora.token";
-const BASE = "/api/v1";
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
+const BASE = `${API_ORIGIN}/api/v1`;
 
 function read(): string | null {
   try { return localStorage.getItem(KEY); } catch { return null; }
